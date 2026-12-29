@@ -11,9 +11,10 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/anime-quest.css">
 <link rel="stylesheet" href="assets/scoreboard-ui.css">
-<link rel="icon" type="image/png" href="assets/nextlevel-icon.png">
-<link rel="apple-touch-icon" href="assets/nextlevel-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Estude para o Vestibulinho da Etec: resumos, exercícios, provas anteriores e ranking.">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
   :root {
     --bg: #08090f;
@@ -210,6 +211,20 @@
 
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--gold); color: var(--text); padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 50; font-family: 'Rajdhani', sans-serif; letter-spacing: .03em; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* Celular: cabeçalho compacto que rola com a página; Ranking flutua só no início. */
+  @media (max-width: 720px) {
+    .topbar { position: static !important; }
+    .topbar .topbar-inner { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+    .topbar .brand-mini { flex: 0 1 auto; width: auto !important; margin: 0 !important; }
+    .topbar .brand-logo { height: 64px !important; width: auto !important; margin: 0 !important; }
+    .topbar .header-tools { flex: 1 1 0; display: flex; justify-content: flex-end; width: auto !important; margin: 0 !important; }
+    .topbar .xp-panel { flex: 1 1 100%; }
+    html:not([data-view="home"]) .nl-rank-mobile-trigger { display: none !important; }
+  }
+  .app-footer { margin: 28px 0 88px; color: var(--text-dim); font-size: 12px; text-align: center; }
+  .app-footer a { color: #69d5ff; }
+  .app-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+  .app-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>
 <style id="next-themes">html{--bg:#080d1b;--panel:#111d32;--panel-2:#192943;--border:#314762;--pt:#ef7dbd;--mat:#69d5ff;background:var(--bg);color-scheme:dark}body{background:var(--bg);background-image:none}</style><link rel="stylesheet" href="assets/modules.css">
 <link rel="icon" type="image/svg+xml" href="assets/explorer.svg">
@@ -1060,18 +1075,21 @@
         '</div></header>'; 
     }
 
+    // Frequência da matéria nas provas; os tópicos e o progresso vêm sempre do conteúdo com exercícios.
+    function examShare(id) { var c = window.NextCurriculum.subject(id); return c ? c.percent : 0; }
+
     function renderHome() {
       var monsterCount = Object.keys(state.wrongLog).filter(function (k) { return state.wrongLog[k].length > 0; }).length;
       var html = '';
       html += window.NextModules.renderArenaSummary(true);
       html += '<section class="hero"><h1>Seu futuro. Seu próximo nível.</h1><p>Escolha uma matéria. Entenda o assunto, pratique e farme XP.</p></section>';
       html += '<div class="subjects">';
-      window.NEXT_CURRICULUM.forEach(function (subject) {
+      SUBJECTS.forEach(function (subject) {
         var done = subject.topics.filter(function(t){return isTopicDone(subject.id,t.id);}).length;var percent=subject.topics.length?Math.round(done/subject.topics.length*100):0;var marks={pt:'PT',mat:'∑',bio:'BIO',geo:'GEO',hist:'HIS',qui:'QUÍ',fis:'FÍS'};var mark=marks[subject.id]||subject.name.substring(0,3).toUpperCase();
         html += (
           '<button class="subject-card" style="--tone:' + subject.toneHex + '" onclick="RotaGame.go({name:\'subject\',subjectId:\'' + subject.id + '\'})">' +
             '<div class="subject-emblem" aria-hidden="true">'+mark+'</div><div class="subject-info">' +
-              '<div class="subject-tag">' + ('FREQUÊNCIA NAS PROVAS · ' + subject.percent.toFixed(1).replace('.',',') + '%') + '</div>' +
+              '<div class="subject-tag">' + ('FREQUÊNCIA NAS PROVAS · ' + examShare(subject.id).toFixed(1).replace('.',',') + '%') + '</div>' +
               '<h2>' + subject.name + '</h2>' +
               '<p>' + done + ' de ' + subject.topics.length + ' tópicos dominados</p><div class="subject-progress-inline"><div class="subject-progress-caption"><span>Progresso</span><strong>' + percent + '%</strong></div><div class="subject-progress-track" role="progressbar" aria-label="Progresso em ' + subject.name + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><span style="width:' + percent + '%"></span></div></div><small class="subject-materials">Estudar →</small>' +
               '<div class="subject-stars">' + subject.topics.map(function (t) { return '<i class="' + (isTopicDone(subject.id, t.id) ? "on" : "") + '"></i>'; }).join('') + '</div>' +
@@ -1084,7 +1102,7 @@
         html += (
           '<div class="subject-card" style="--tone:' + subject.toneHex + ';opacity:.55">' +
             '<div style="flex:1">' +
-              '<div class="subject-tag">' + ('FREQUÊNCIA NAS PROVAS · ' + subject.percent.toFixed(1).replace('.',',') + '%') + '</div>' +
+              '<div class="subject-tag">' + ('FREQUÊNCIA NAS PROVAS · ' + examShare(subject.id).toFixed(1).replace('.',',') + '%') + '</div>' +
               '<h2>' + subject.name + '</h2>' +
               '<p>Em construção — ainda não tem conteúdo verificado aqui</p>' +
             '</div>' +
@@ -1097,6 +1115,7 @@
       html += '<button class="chefao-banner challenge-card '+(arenaDone?'':'locked')+'" '+(arenaDone?'onclick="NextModules.startBoss(false)"':'disabled')+'><span class="crown">⚡</span><span class="txt"><span class="eyebrow">DESAFIO COMPLETO</span><h2>Desafio Final <small>(Você na Etec!)</small></h2><p>'+(arenaDone?'180 questões autorais, sete matérias e resoluções ao finalizar.':'Conquiste nota acima de 85% em uma prova da Arena ETEC para liberar. Você pode refazer a prova quantas vezes precisar.')+'</p></span><span class="arrow">'+(arenaDone?'›':'🔒')+'</span></button>';
       html += '<p class="theme-card-note">12 perguntas por rodada · avance com 10 acertos.</p>';
       if (monsterCount > 0) html += '<button class="den-btn" onclick="RotaGame.go({name:\'den\'})">⚠ Pendências pra revisar <span class="count">' + monsterCount + '</span></button>';
+      html += '<footer class="app-footer"><p>App independente de estudos. Não representa nem tem vínculo com o Centro Paula Souza, as Etecs ou o Governo do Estado de São Paulo. Informações oficiais: <a href="' + OFFICIAL_PORTAL + '" target="_blank" rel="noopener">vestibulinho.etec.sp.gov.br ↗</a></p><nav aria-label="Informações"><a href="/privacidade">Privacidade</a><a href="/excluir-conta">Excluir conta</a><a href="consulta.html">Fontes das provas</a></nav></footer>';
       return html;
     }
 
@@ -1216,7 +1235,7 @@
       html += '</div>';
       if (duel.phase === "feedback") {
         var ok = duel.selected === q.answer;
-        html += '<div class="solution-box ' + (ok ? "ok" : "no") + '"><strong>' + (ok ? "Certo — como resolve:" : "Errou — como resolve:") + '</strong><ol>' + (q.solution || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><a href="https://drive.google.com/file/d/1zvz3NLCsSmid_rC-3qn1efbcdiBLoDI1/view?usp=drivesdk" target="_blank" rel="noopener">Registro da explicação ↗</a></div>';
+        html += '<div class="solution-box ' + (ok ? "ok" : "no") + '"><strong>' + (ok ? "Certo — como resolve:" : "Errou — como resolve:") + '</strong><ol>' + (q.solution || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
         var isLastStep = duel.lives <= 0 || duel.index === duel.questions.length - 1;
         html += '<button class="primary-btn" style="--tone:' + subject.toneHex + '" onclick="RotaGame.nextQuestion()">' + (isLastStep ? "Ver resultado" : "Próxima pergunta") + '</button>';
       }
@@ -1247,13 +1266,42 @@
       return html;
     }
 
+    /* Histórico: o botão Voltar do Android percorre as telas em vez de fechar o app.
+       Cada entrada guarda a tela e a pilha até ela; voltar para uma tela já visitada desfaz a pilha. */
+    var navStack = [], navBusy = false, navIgnore = false;
+    function navEntry() { return JSON.stringify([view, !!(window.NextRanking && window.NextRanking.isOpen())]); }
+    function syncHistory() {
+      if (navBusy || !window.history || !history.pushState) return;
+      var entry = navEntry(), last = navStack.length - 1;
+      if (navStack[last] === entry) return;
+      var seen = navStack.lastIndexOf(entry);
+      if (seen >= 0) { navIgnore = true; navStack = navStack.slice(0, seen + 1); history.go(seen - last); return; }
+      navStack = navStack.concat(entry);
+      try { history[last < 0 ? "replaceState" : "pushState"]({ nav: navStack }, ""); } catch (e) {}
+    }
+    if (window.addEventListener) window.addEventListener("popstate", function (event) {
+      if (navIgnore) { navIgnore = false; return; }
+      var saved = event.state && event.state.nav;
+      navStack = saved && saved.length ? saved : [JSON.stringify([{ name: "home" }, false])];
+      var target = JSON.parse(navStack[navStack.length - 1]);
+      // Um duelo encerrado não pode ser reaberto: pula para a tela anterior.
+      if (target[0].name === "duel" && !duel) { history.back(); return; }
+      navBusy = true;
+      if (window.NextRanking) window.NextRanking.setOpen(target[1]);
+      if (JSON.stringify(view) !== JSON.stringify(target[0])) { view = target[0]; duel = null; window.scrollTo(0, 0); }
+      render();
+      navBusy = false;
+    });
+
     function render() {
+      syncHistory();
       state.theme="base";state.mode="jogo";document.documentElement.setAttribute("data-mode", "jogo");
       document.documentElement.setAttribute("data-theme", "base");
+      document.documentElement.setAttribute("data-view", view.name);
       var app = document.getElementById("app");
       var body = "";
       if (view.name === "home") body = renderHome();
-      else if (view.name === "subject") body = window.NextCurriculum.renderSubject(view.subjectId);
+      else if (view.name === "subject") body = renderSubject(view.subjectId);
       else if (view.name === "curriculumTopic") body = window.NextCurriculum.renderTopic(view.subjectId, view.topicId);
       else if (view.name === "topic") body = renderTopic(view.subjectId, view.topicId);
       else if (view.name === "duel") body = renderDuel();
@@ -1292,5 +1340,6 @@
 <script src="assets/accounts.js"></script>
 <script src="assets/scoreboard-ui.js"></script>
 <script src="assets/context-help.js"></script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});</script>
 </body>
 </html>

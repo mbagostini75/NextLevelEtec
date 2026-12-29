@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.nextleveletec",
+      "sha256_cert_fingerprints": [
+        "0E:15:EF:D1:BC:77:6A:69:DC:FA:8C:33:C0:A7:14:D0:22:61:96:58:82:ED:9B:E2:2A:5D:21:BF:1B:AD:99:0D"
+      ]
+    }
+  }
+]

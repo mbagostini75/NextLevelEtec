@@ -15,6 +15,14 @@
     {
       "source": "/convite",
       "destination": "/index.html"
+    },
+    {
+      "source": "/privacidade",
+      "destination": "/privacidade.html"
+    },
+    {
+      "source": "/excluir-conta",
+      "destination": "/excluir-conta.html"
     }
   ],
   "redirects": [
@@ -31,6 +39,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
         }
       ]
     }
