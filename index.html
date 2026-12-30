@@ -925,11 +925,16 @@
     function go(v) { view = v; duel = null; render(); window.scrollTo(0, 0); }
 
     function topicUnlocked(subjectId, topicId) { var s=findSubject(subjectId); if(!s)return false;var i=s.topics.findIndex(function(t){return t.id===topicId;});return i>=0&&(i===0||isTopicDone(subjectId,s.topics[i-1].id)||isTopicDone(subjectId,topicId)); }
-    // Sem conta: 1º tópico de cada matéria e a prova mais recente da Arena. Com conta grátis: tudo.
+    // Teste grátis: as regras e a chave liga/desliga ficam em assets/trial.js.
     function isGuest() { return !!(window.NextAccounts && window.NextAccounts.isGuest()); }
-    function guestLocked(subjectId, topicId) { var s = findSubject(subjectId); return isGuest() && !!s && !!s.topics.length && s.topics[0].id !== topicId; }
+    function trialOn() { return window.NEXT_TRIAL === "conta" || (window.NEXT_TRIAL === "visitante" && isGuest()); }
+    function needsAccount() { return window.NEXT_TRIAL === "conta" && isGuest(); }
+    function guestLocked(subjectId, topicId) { var s = findSubject(subjectId); return needsAccount() || (trialOn() && !!s && !!s.topics.length && s.topics[0].id !== topicId); }
     function guestCard(what) {
-      return '<div class="card duel-locked"><strong>🔓 ' + what + ' com a conta grátis</strong><p>Sem conta, você estuda o 1º tópico de cada matéria e faz 1 prova. Com a conta grátis, libera todas as matérias, a Arena e o ranking.</p><p>Na conta, o XP e o progresso começam do zero, para o ranking ser justo.</p><button class="primary-btn" onclick="NextAccounts.auth(\'register\')">Criar conta grátis</button><button class="ghost-btn" onclick="NextAccounts.auth(\'login\')">Já tenho conta</button></div>';
+      var signup = '<button class="primary-btn" onclick="NextAccounts.auth(\'register\')">Criar conta grátis</button><button class="ghost-btn" onclick="NextAccounts.auth(\'login\')">Já tenho conta</button>';
+      if (needsAccount()) return '<div class="card duel-locked"><strong>Crie sua conta para começar</strong><p>O teste grátis tem o 1º tópico de cada matéria e 1 prova da Arena.</p>' + signup + '</div>';
+      if (!isGuest()) return '<div class="card duel-locked"><strong>🔒 Fora do teste grátis</strong><p>O teste grátis tem o 1º tópico de cada matéria e 1 prova da Arena. Este conteúdo faz parte do acesso completo.</p></div>';
+      return '<div class="card duel-locked"><strong>🔓 ' + what + ' com a conta grátis</strong><p>Sem conta, você estuda o 1º tópico de cada matéria e faz 1 prova. Com a conta grátis, libera todas as matérias, a Arena e o ranking.</p><p>Na conta, o XP e o progresso começam do zero, para o ranking ser justo.</p>' + signup + '</div>';
     }
     function startTopicDuel(subjectId, topicId) {
       if(guestLocked(subjectId,topicId)){go({name:"topic",subjectId:subjectId,topicId:topicId});return;}
@@ -1138,7 +1143,7 @@
         html += (
           '<button class="topic-row ' + (done ? "done" : "") + '" onclick="RotaGame.go({name:\'topic\',subjectId:\'' + subject.id + '\',topicId:\'' + t.id + '\'})">' +
             '<div class="topic-num">' + (done ? "✔" : (idx + 1)) + '</div>' +
-            '<div class="topic-body"><strong>' + t.title + '</strong><small>' + ('Resumo, videoaula e exercícios · ' + t.pool.length + ' perguntas' + (guestLocked(subject.id, t.id) ? ' · 🔒 com conta grátis' : !unlocked ? ' · duelo libera após o anterior' : '')) + '</small></div>' +
+            '<div class="topic-body"><strong>' + t.title + '</strong><small>' + ('Resumo, videoaula e exercícios · ' + t.pool.length + ' perguntas' + (guestLocked(subject.id, t.id) ? (isGuest() ? ' · 🔒 com conta grátis' : ' · 🔒 acesso completo') : !unlocked ? ' · duelo libera após o anterior' : '')) + '</small></div>' +
             '<div class="chev">›</div>' +
           '</button>'
         );
@@ -1323,7 +1328,7 @@
       app.innerHTML = renderTopbar() + body + (window.NextRanking ? window.NextRanking.render() : '') + '<p id="storage-warning" '+(storageAvailable?'hidden':'')+' role="status">O navegador bloqueou o salvamento. Mantenha a página aberta para preservar esta sessão.</p>';
     }
 
-    window.NEXT_ENGINE = { subjects: SUBJECTS, isGuest: isGuest, guestLocked: guestLocked, guestCard: guestCard, state:function(){return state;}, view:function(){return view;}, duel:function(){return duel;}, save:saveState, go:go, render:render, installOnlineDuel:function(s,t,ranked,questions){duelEndApplied=false;duel={subjectId:s,topicId:t,isRanked:ranked,questions:questions,index:0,round:1,correctCount:0,wrongThisRound:[],wrongPrompts:[],lives:LIVES_MAX,phase:"asking"};view={name:"duel"};render();window.scrollTo(0,0);} };
+    window.NEXT_ENGINE = { subjects: SUBJECTS, isGuest: isGuest, trialOn: trialOn, needsAccount: needsAccount, guestLocked: guestLocked, guestCard: guestCard, state:function(){return state;}, view:function(){return view;}, duel:function(){return duel;}, save:saveState, go:go, render:render, installOnlineDuel:function(s,t,ranked,questions){duelEndApplied=false;duel={subjectId:s,topicId:t,isRanked:ranked,questions:questions,index:0,round:1,correctCount:0,wrongThisRound:[],wrongPrompts:[],lives:LIVES_MAX,phase:"asking"};view={name:"duel"};render();window.scrollTo(0,0);} };
     window.RotaGame = {
       go: go,
       setTheme: function(t){state.theme="base";saveState();render();},
@@ -1345,6 +1350,7 @@
   })();
   </script>
 
+<script src="assets/trial.js"></script>
 <script src="assets/accounts.js"></script>
 <script src="assets/scoreboard-ui.js"></script>
 <script src="assets/context-help.js"></script>

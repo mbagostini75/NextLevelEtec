@@ -1,8 +1,8 @@
 /* Next Level: funciona sem internet depois da primeira visita. */
-var CACHE = "nextlevel-v2";
+var CACHE = "nextlevel-v3";
 var SHELL = ["/", "/manifest.webmanifest", "/assets/fonts.css", "/assets/anime-quest.css", "/assets/scoreboard-ui.css",
   "/assets/modules.css", "/assets/new-subjects.js", "/assets/curriculum.js", "/assets/exams.js", "/assets/boss.js", "/assets/study-resources.js",
-  "/assets/reading-check.js", "/assets/modules.js", "/assets/accounts.js", "/assets/scoreboard-ui.js", "/assets/context-help.js",
+  "/assets/reading-check.js", "/assets/modules.js", "/assets/trial.js", "/assets/accounts.js", "/assets/scoreboard-ui.js", "/assets/context-help.js",
   "/assets/next-level-for-etec.png", "/assets/banner-xp-dinamico-next-level.png", "/assets/banner-start.webp", "/assets/banner-final.webp",
   "/assets/icon-192.png"];
 
