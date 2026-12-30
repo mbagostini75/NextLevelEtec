@@ -7,7 +7,7 @@ const database=new DatabaseSync(':memory:');database.exec('PRAGMA foreign_keys=O
 // Banco antigo, sem a migração 0005: o servidor precisa criar a tabela sozinho.
 for(const file of fs.readdirSync('drizzle').filter(x=>x.endsWith('.sql')&&!x.startsWith('0005')).sort())database.exec(fs.readFileSync('drizzle/'+file,'utf8'));
 const statement=(sql,args=[])=>({bind:(...v)=>statement(sql,v),first:async()=>database.prepare(sql).get(...args)||null,all:async()=>({results:database.prepare(sql).all(...args)}),run:async()=>database.prepare(sql).run(...args)});
-const env={APP_ORIGIN:origin,GOOGLE_OAUTH_CLIENT_ID:'t',MAIL_SENDER:'nextleveletec@gmail.com',ADMIN_EMAIL:'admin@example.com',GMAIL_STORAGE_KEY:randomBytes(32).toString('base64url'),DB:{prepare:statement,async batch(list){database.exec('BEGIN');try{for(const s of list)await s.run();database.exec('COMMIT');}catch(e){database.exec('ROLLBACK');throw e;}}},ASSETS:{fetch:()=>new Response('asset')}};
+const env={APP_ORIGIN:origin,GOOGLE_OAUTH_CLIENT_ID:'t',MAIL_SENDER:'nextleveletec@gmail.com',ADMIN_EMAIL:'admin@example.com',GMAIL_STORAGE_KEY:randomBytes(32).toString('base64url'),ACCOUNT_CSRF_KEY:randomBytes(32).toString('base64url'),DB:{prepare:statement,async batch(list){database.exec('BEGIN');try{for(const s of list)await s.run();database.exec('COMMIT');}catch(e){database.exec('ROLLBACK');throw e;}}},ASSETS:{fetch:()=>new Response('asset')}};
 const mails=[];
 globalThis.fetch=async(url,init)=>{if(url.endsWith('/token'))return Response.json({access_token:'a',refresh_token:'r',scope:'https://www.googleapis.com/auth/gmail.send'});if(url.endsWith('/userinfo'))return Response.json({email:'nextleveletec@gmail.com',email_verified:true});if(url.endsWith('/messages/send')){mails.push(Buffer.from(JSON.parse(init.body).raw,'base64url').toString());return Response.json({id:'m'});}throw Error('externo');};
 let ip=0;
@@ -48,6 +48,10 @@ await teen.call('/api/grupos/criar',{name:'Turma 9B',password:'123456'},201);awa
 const all=(await teen.call('/api/ranking/alunos')).ranking;
 assert.deepEqual([all.find(x=>x.nick==='Kid').school,all.find(x=>x.nick==='Kid').grade],['','']);assert.equal(all.find(x=>x.nick==='Teen').school,'Escola A');
 const bySchool=await teen.call('/api/ranking/alunos?school=Escola%20A');assert.ok(!bySchool.ranking.some(x=>x.nick==='Kid'));assert.equal(bySchool.pagination.total,bySchool.ranking.length);
+// Quem tem nick automático não pode ter o nome real exposto
+const auto=await signup(person('Auto',15,{nick:undefined,name:'Nome Real Completo',email:'auto@example.com'}));await auto.call('/api/ofertas',{});
+assert.ok(!JSON.stringify(await teen.call('/api/ranking/alunos')).includes('Nome Real'));assert.ok(!JSON.stringify(await teen.call('/api/ranking/classe')).includes('Nome Real'));
+database.prepare("DELETE FROM users WHERE email='auto@example.com'").run();
 assert.ok((await kid.call('/api/ranking/classe')).ranking.some(x=>x.nick==='Kid'));
 assert.equal((await kid.call('/api/ranking/grupo/'+group.id)).ranking[0].school,'');
 

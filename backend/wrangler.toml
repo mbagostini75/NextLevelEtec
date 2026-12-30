@@ -20,4 +20,4 @@ migrations_dir = "drizzle"
 APP_ORIGIN = "https://nextleveletec.vercel.app"
 GOOGLE_OAUTH_CLIENT_ID = "271368-bko5qb9ta2ic3lr8t7ghju2p3mvebajc.apps.googleusercontent.com"
 MAIL_SENDER = "nextleveletec@gmail.com"
-# ADMIN_EMAIL e GMAIL_STORAGE_KEY são segredos no painel da Cloudflare (Variáveis e segredos)
+# ADMIN_EMAIL, GMAIL_STORAGE_KEY e ACCOUNT_CSRF_KEY são segredos no painel da Cloudflare (Variáveis e segredos)
