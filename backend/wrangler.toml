@@ -1,0 +1,24 @@
+name = "next-level-backend"
+main = "dist/server/index.js"
+compatibility_date = "2026-10-02"
+workers_dev = true
+# Mantém variáveis definidas no painel (ex.: ADMIN_EMAIL) a cada deploy
+keep_vars = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "next-level-db"
+database_id = "CONFIGURE_D1_DATABASE_ID"
+migrations_dir = "drizzle"
+
+[vars]
+APP_ORIGIN = "https://nextleveletec.vercel.app"
+# ADMIN_EMAIL e GMAIL_STORAGE_KEY são segredos no painel da Cloudflare (Variáveis e segredos)
+
+# Configure GOOGLE_OAUTH_CLIENT_ID and MAIL_SENDER as Worker variables.
+# Configure ADMIN_EMAIL, GMAIL_STORAGE_KEY and ACCOUNT_CSRF_KEY as secrets.
