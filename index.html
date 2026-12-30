@@ -928,11 +928,11 @@
     // Teste grátis: as regras e a chave liga/desliga ficam em assets/trial.js.
     function isGuest() { return !!(window.NextAccounts && window.NextAccounts.isGuest()); }
     function trialOn() { return window.NEXT_TRIAL === "conta" || (window.NEXT_TRIAL === "visitante" && isGuest()); }
-    function needsAccount() { return window.NEXT_TRIAL === "conta" && isGuest(); }
+    function needsAccount() { return (window.NEXT_TRIAL === "conta" || window.NEXT_TRIAL === "cadastro") && isGuest(); }
     function guestLocked(subjectId, topicId) { var s = findSubject(subjectId); return needsAccount() || (trialOn() && !!s && !!s.topics.length && s.topics[0].id !== topicId); }
     function guestCard(what) {
       var signup = '<button class="primary-btn" onclick="NextAccounts.auth(\'register\')">Criar conta grátis</button><button class="ghost-btn" onclick="NextAccounts.auth(\'login\')">Já tenho conta</button>';
-      if (needsAccount()) return '<div class="card duel-locked"><strong>Crie sua conta para começar</strong><p>O teste grátis tem o 1º tópico de cada matéria e 1 prova da Arena.</p>' + signup + '</div>';
+      if (needsAccount()) return '<div class="card duel-locked"><strong>Crie sua conta para começar</strong><p>' + (trialOn() ? 'O teste grátis tem o 1º tópico de cada matéria e 1 prova da Arena.' : 'É grátis e libera as 7 matérias, as provas da Arena e o ranking.') + '</p>' + signup + '</div>';
       if (!isGuest()) return '<div class="card duel-locked"><strong>🔒 Fora do teste grátis</strong><p>O teste grátis tem o 1º tópico de cada matéria e 1 prova da Arena. Este conteúdo faz parte do acesso completo.</p></div>';
       return '<div class="card duel-locked"><strong>🔓 ' + what + ' com a conta grátis</strong><p>Sem conta, você estuda o 1º tópico de cada matéria e faz 1 prova. Com a conta grátis, libera todas as matérias, a Arena e o ranking.</p><p>Na conta, o XP e o progresso começam do zero, para o ranking ser justo.</p>' + signup + '</div>';
     }
@@ -1093,6 +1093,7 @@
     function renderHome() {
       var monsterCount = Object.keys(state.wrongLog).filter(function (k) { return state.wrongLog[k].length > 0; }).length;
       var html = '';
+      if (needsAccount()) html += guestCard('');
       html += window.NextModules.renderArenaSummary(true);
       html += '<section class="hero"><h1>Seu futuro. Seu próximo nível.</h1><p>Escolha uma matéria. Entenda o assunto, pratique e farme XP.</p></section>';
       html += '<div class="subjects">';

@@ -23,7 +23,7 @@ O Next Level ajuda você a se preparar para o Vestibulinho como em um jogo: estu
 • Desafio Final com 180 questões
 • Ranking por escola, classe e grupo de amigos
 
-Você pode estudar sem criar conta. Com a conta grátis, o progresso fica salvo e você entra no ranking. Menores de 13 anos precisam da autorização de um responsável.
+Para estudar, crie sua conta grátis: o progresso fica salvo e você entra no ranking. Menores de 13 anos precisam da autorização de um responsável.
 
 AVISO: este é um app independente. Não representa nem tem vínculo com o Centro Paula Souza, as Etecs ou o Governo do Estado de São Paulo. As provas anteriores são públicas. Fonte oficial: https://vestibulinho.etec.sp.gov.br/
 
@@ -33,7 +33,8 @@ AVISO: este é um app independente. Não representa nem tem vínculo com o Centr
 - Criptografia em trânsito: **sim**. O usuário pode pedir exclusão: **sim**.
 - Informações pessoais: nome, e-mail, ID do usuário (nick), outras informações (data de nascimento, escola e série).
 - Atividade no app: interações e respostas dos exercícios.
-- Finalidade: funcionalidade do app e gerenciamento da conta. Opcional: sim, dá para usar parte do app sem conta.
+- Finalidade: funcionalidade do app e gerenciamento da conta. Opcional: não, o cadastro é obrigatório para estudar.
+- Acesso ao app: informe à equipe de revisão um login de teste.
 
 ## Imagens
 
