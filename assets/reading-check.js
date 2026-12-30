@@ -8,7 +8,7 @@ function key(s,t){return s+'-'+t;}
 function init(){var state=E().state();if(!state.readingChecks)state.readingChecks={};return state.readingChecks;}
 function topic(s,t){var subject=E().subjects.find(function(x){return x.id===s;});return subject&&subject.topics.find(function(x){return x.id===t;});}
 function current(){var v=E().view();if(v.name!=='readingCheck')return null;return init()[key(v.subjectId,v.topicId)];}
-function start(s,t,retry){var lesson=topic(s,t);if(!lesson)return;var checks=init(),k=key(s,t),old=checks[k];
+function start(s,t,retry){var lesson=topic(s,t);if(!lesson||E().guestLocked(s,t))return;var checks=init(),k=key(s,t),old=checks[k];
  if(!old||retry&&old.submitted){
   var previous=old?old.questions.map(function(q){return q.sourceKey;}):[];
   var pool=lesson.pool.filter(function(q){return previous.indexOf(q.sourceKey||JSON.stringify([q.prompt,q.options]))<0;});
